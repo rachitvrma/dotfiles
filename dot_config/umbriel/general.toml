@@ -1,0 +1,10 @@
+[general]
+# In NixOS there's a systemd module
+# To use this disable that.
+
+# Autostart kitty using these options; all later windows connect to this
+autostart = ["noctalia", "kitty -1 --start-as=hidden"]
+focus_on_activate = false
+honor_restored_maximize = false
+show_cheatsheet = false # Don't show cheatsheet at startup
+xwayland = true
