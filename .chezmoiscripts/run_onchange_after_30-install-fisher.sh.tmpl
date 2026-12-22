@@ -1,0 +1,22 @@
+{{- if eq .chezmoi.os "linux" -}}
+{{-   if eq .chezmoi.osRelease.id "fedora" -}}
+#!/usr/bin/env bash
+# fish_plugins hash: {{ include "dot_config/fish/fish_plugins" | sha256sum }}
+set -euo pipefail
+
+if ! command -v fish >/dev/null || ! command -v curl >/dev/null; then
+    sudo dnf install -y fish curl
+fi
+
+fish -c '
+    set plugins (cat $__fish_config_dir/fish_plugins)
+
+    if functions -q fisher
+        fisher update
+    else
+        curl -fsSL https://raw.githubusercontent.com/jorgebucaran/fisher/main/functions/fisher.fish | source
+        and fisher install $plugins
+    end
+'
+{{   end -}}
+{{- end -}}
