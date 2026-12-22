@@ -1,0 +1,5 @@
+#!/usr/bin/env bash
+# settings hash: {{ include ".dconf/settings.ini" | sha256sum }}
+set -euo pipefail
+
+dconf load / < "{{ .chezmoi.sourceDir }}/.dconf/settings.ini"
