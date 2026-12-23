@@ -2,7 +2,7 @@
 
 ## Requirements
 - `just`
-- GNU Stow `stow`
+- GNU Stow (for `stow` commands)
 
 ## Installation
 Run this to install dotfiles.
