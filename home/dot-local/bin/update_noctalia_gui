@@ -1,0 +1,50 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+CONFIG_DIR="${XDG_CONFIG_HOME:-$HOME/.config}/noctalia"
+STATE_DIR="${XDG_STATE_HOME:-$HOME/.local/state}/noctalia"
+CONFIG_FILE="$CONFIG_DIR/config.toml"
+GUI_FILE="$STATE_DIR/settings.toml"
+
+EXPORT_ARGS=()
+if [[ "${1:-}" == "--omit-credentials" ]]; then
+    EXPORT_ARGS+=(--credentials omit)
+fi
+
+# Idempotency check: nothing to merge if settings.toml doesn't exist
+if [[ ! -f "$GUI_FILE" ]]; then
+    echo "No GUI overrides found ($GUI_FILE does not exist). Already up to date."
+    exit 0
+fi
+
+# Ensure required directory and CLI exist
+command -v noctalia >/dev/null 2>&1 || { echo "Error: 'noctalia' not found in PATH." >&2; exit 1; }
+mkdir -p "$CONFIG_DIR"
+
+# Export to a temporary file so the live config is never truncated on error
+TMP_FILE="$(mktemp "${CONFIG_DIR}/.config.toml.XXXXXX")"
+trap 'rm -f "$TMP_FILE"' EXIT
+
+noctalia config export "${EXPORT_ARGS[@]}" > "$TMP_FILE"
+
+# Validate the standalone exported file before replacing config.toml
+noctalia config validate "$TMP_FILE"
+
+changed=false
+if [[ ! -f "$CONFIG_FILE" ]] || ! cmp -s "$TMP_FILE" "$CONFIG_FILE"; then
+    mv "$TMP_FILE" "$CONFIG_FILE"
+    changed=true
+fi
+
+# Remove the GUI override file so future manual edits aren't shadowed
+rm -f "$GUI_FILE"
+
+if [[ "$changed" == true ]]; then
+    echo "Updated $CONFIG_FILE and cleared $GUI_FILE."
+    # Reload only if Noctalia is currently running
+    if noctalia msg config-reload >/dev/null 2>&1; then
+        echo "Reloaded Noctalia configuration."
+    fi
+else
+    echo "No effective config changes detected; cleared empty override file $GUI_FILE."
+fi

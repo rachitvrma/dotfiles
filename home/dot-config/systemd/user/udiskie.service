@@ -1,0 +1,11 @@
+[Unit]
+Description=udiskie mount daemon
+After=graphical-session.target
+PartOf=graphical-session.target
+
+[Service]
+ExecStart=/usr/bin/udiskie --appindicator
+Restart=on-failure
+
+[Install]
+WantedBy=graphical-session.target

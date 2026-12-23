@@ -1,6 +1,16 @@
-# Installing Dotfiles
+# My Arch Linux Dotfiles
 
-Run `chezmoi init --apply rachitvrma`
+## Requirements
+- `just`
+- GNU Stow `stow`
+
+## Installation
+Run this to install dotfiles.
+```bash
+git clone --depth=1 https://github.com/rachitvrma/dotfiles ~/dotfiles
+cd ~/dotfiles
+just install
+```
 
 ## Important notes
 

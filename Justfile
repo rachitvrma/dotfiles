@@ -1,42 +1,35 @@
 set shell := ["bash", "-euo", "pipefail", "-c"]
 
-# Plain `just` lists all the commands available
+stow := env("STOW", "stow")
+pkg  := "home"
+
+# List available commands
 default:
     @just --list
 
-# --- dotfiles ---------------------------------------------------------------
+# Install (or restow) all dotfiles
+install:
+    ./scripts/stow-backup-conflicts.sh {{ pkg }}
+    {{ stow }} -R {{ pkg }}
+    @for d in ~/.gnupg ~/.ssh; do [ -d "$d" ] && chmod 700 "$d" || true; done
+    @[ -f ~/.ssh/config ] && chmod 600 ~/.ssh/config || true
+    @echo "=== Dotfiles Installed ==="
 
-# just dry                     everything
-# just dry ~/.config/fish      specific targets
-dry *targets:
-    chezmoi diff {{ targets }}
+# Simulate stow without modifying anything
+dry:
+    {{ stow }} -nv {{ pkg }}
 
-install *targets:
-    chezmoi apply -v {{ targets }}
+# Unstow all dotfiles
+uninstall:
+    {{ stow }} -D {{ pkg }}
 
-# Stop managing files, but leave them in $HOME
-forget +targets:
-    chezmoi forget {{ targets }}
+# --- ArchLinux -----------------------------------------------------------------
 
-# Delete from both the source and $HOME (chezmoi asks first)
-delete +targets:
-    chezmoi destroy {{ targets }}
-
-# Render the scripts and run ShellCheck on them
-check:
-    for f in .chezmoiscripts/*.sh.tmpl; do echo "Checking $f"; chezmoi execute-template < "$f" | shellcheck -; done
-
-# --- Fedora -----------------------------------------------------------------
-
-# Pull dotfiles and apply them
-sync:
-    chezmoi update -v
-
-# Upgrade system packages
+# Upgrade system and AUR packages
 update:
-    sudo dnf upgrade --refresh
+    paru -Syu
 
-# Remove unused packages and cached data
+# Remove orphan packages and trim package cache (keep last 2 versions)
 clean:
-    sudo dnf autoremove
-    sudo dnf clean all
+    paru -Yc
+    sudo paccache -rk2
