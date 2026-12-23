@@ -1,6 +1,0 @@
-# Ignore the README from being seen as a dotfile
-README.md
-
-# This stores my dconf settings' ini file, that is used by a template in the
-# .chezmoiscripts directory
-.dconf
