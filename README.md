@@ -84,3 +84,57 @@ when you only want to remove symlinks while keeping the source configurations.
   them.
 - Back up GPG keys securely before migrating to another machine. Do not commit
   private keys or credentials to this repository.
+
+  ## Cleaning up Stow backups
+
+Stow conflict backups are saved with the `.pre-stow` suffix.
+
+### View backups
+
+List all matching files and directories:
+
+```bash
+find "$HOME" \
+  -path "${XDG_DATA_HOME:-$HOME/.local/share}/Trash" -prune -o \
+  -name '*.pre-stow' -prune -print
+```
+
+### Move backups to trash
+
+Move all matching files and directories to the trash:
+
+```bash
+find "$HOME" \
+  -path "${XDG_DATA_HOME:-$HOME/.local/share}/Trash" -prune -o \
+  -name '*.pre-stow' -prune -exec trash-put {} +
+```
+
+View trashed items:
+
+```bash
+trash-list
+```
+
+Restore an item interactively:
+
+```bash
+trash-restore
+```
+
+### Permanently delete backups
+
+Permanently remove all matching files and directories without sending them to trash:
+
+```bash
+find "$HOME" \
+  -path "${XDG_DATA_HOME:-$HOME/.local/share}/Trash" -prune -o \
+  -name '*.pre-stow' -prune -exec rm -rf -- {} +
+```
+
+**Note:** Review the results of the view command before deleting anything. The permanent deletion command cannot be undone.
+
+To empty the entire trash instead (not just Stow backups):
+
+```bash
+trash-empty
+```
