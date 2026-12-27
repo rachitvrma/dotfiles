@@ -91,47 +91,70 @@ Stow conflict backups are saved with the `.pre-stow` suffix.
 
 ### View backups
 
-List all matching files and directories:
-
+**Bash:**
 ```bash
+trash_dir="${XDG_DATA_HOME:-$HOME/.local/share}/Trash"
+
 find "$HOME" \
-  -path "${XDG_DATA_HOME:-$HOME/.local/share}/Trash" -prune -o \
-  -name '*.pre-stow' -prune -print
+    -path "$trash_dir" -prune -o \
+    -name '*.pre-stow' -prune -print
+```
+
+**Fish:**
+```fish
+set -l data_home "$HOME/.local/share"
+
+if set -q XDG_DATA_HOME
+    set data_home "$XDG_DATA_HOME"
+end
+
+set -l trash_dir "$data_home/Trash"
+
+find "$HOME" \
+    -path "$trash_dir" -prune -o \
+    -name '*.pre-stow' -prune -print
 ```
 
 ### Move backups to trash
 
-Move all matching files and directories to the trash:
-
+**Bash:**
 ```bash
 find "$HOME" \
-  -path "${XDG_DATA_HOME:-$HOME/.local/share}/Trash" -prune -o \
-  -name '*.pre-stow' -prune -exec trash-put {} +
+    -path "$trash_dir" -prune -o \
+    -name '*.pre-stow' -prune -exec trash-put {} +
 ```
 
-View trashed items:
+**Fish:**
+```fish
+find "$HOME" \
+    -path "$trash_dir" -prune -o \
+    -name '*.pre-stow' -prune -exec trash-put {} +
+```
+
+View and restore trashed items:
 
 ```bash
 trash-list
-```
-
-Restore an item interactively:
-
-```bash
 trash-restore
 ```
 
 ### Permanently delete backups
 
-Permanently remove all matching files and directories without sending them to trash:
-
+**Bash:**
 ```bash
 find "$HOME" \
-  -path "${XDG_DATA_HOME:-$HOME/.local/share}/Trash" -prune -o \
-  -name '*.pre-stow' -prune -exec rm -rf -- {} +
+    -path "$trash_dir" -prune -o \
+    -name '*.pre-stow' -prune -exec rm -rf -- {} +
 ```
 
-**Note:** Review the results of the view command before deleting anything. The permanent deletion command cannot be undone.
+**Fish:**
+```fish
+find "$HOME" \
+    -path "$trash_dir" -prune -o \
+    -name '*.pre-stow' -prune -exec rm -rf -- {} +
+```
+
+**Note:** Review the results of the view command before deleting anything. Permanent deletion cannot be undone.
 
 To empty the entire trash instead (not just Stow backups):
 
