@@ -85,7 +85,7 @@ when you only want to remove symlinks while keeping the source configurations.
 - Back up GPG keys securely before migrating to another machine. Do not commit
   private keys or credentials to this repository.
 
-  ## Cleaning up Stow backups
+## Cleaning up Stow backups
 
 Stow conflict backups are saved with the `.pre-stow` suffix.
 
