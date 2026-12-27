@@ -1,0 +1,4 @@
+--dir=dots
+--dotfiles
+--target=$HOME
+--no-folding

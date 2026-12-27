@@ -1,0 +1,10 @@
+default_profile = "main"
+
+[profiles.main]
+user_id = "@rachitvrma:matrix.org"
+
+[settings]
+theme = "noctalia"
+default_markup = "markdown"
+normal_after_send = true
+open_command = ["xdg-open"]
